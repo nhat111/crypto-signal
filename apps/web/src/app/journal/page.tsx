@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { getTradeSources, getTradeSummary, getTrades } from '@/lib/api';
 import { parseTradePrefill, type TradePrefill } from '@/lib/journalPrefill';
 import { usePolling } from '@/lib/usePolling';
+import { AccessKeyGate } from '@/components/AccessKeyGate';
 import { JournalSources } from '@/components/journal/JournalSources';
 import { JournalSummary } from '@/components/journal/JournalSummary';
 import { TradeForm } from '@/components/journal/TradeForm';
@@ -58,6 +59,7 @@ function JournalContent() {
         </p>
       </div>
 
+      <AccessKeyGate>
       {isBootstrapping ? (
         <LoadingPanel label="Loading journal…" />
       ) : trades.error && !trades.data ? (
@@ -78,6 +80,7 @@ function JournalContent() {
           <TradeTable trades={trades.data?.trades ?? []} onChanged={refreshAll} nowMs={trades.data?.serverTime ?? null} />
         </>
       )}
+      </AccessKeyGate>
     </div>
   );
 }

@@ -34,6 +34,8 @@ import type {
   TradesResponse,
 } from './types';
 
+import { accessKeyHeaders, noteStatus } from './accessKey';
+
 /**
  * The only place apps/web is allowed to know an HTTP base URL — every data
  * call in this app must go through here, never straight to Binance/Postgres
@@ -54,10 +56,11 @@ export class ApiError extends Error {
 async function fetchJson<T>(path: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, { cache: 'no-store' });
+    res = await fetch(`${API_BASE_URL}${path}`, { cache: 'no-store', headers: accessKeyHeaders(path) });
   } catch {
     throw new ApiError(`Could not reach the API at ${API_BASE_URL}. Is it running?`);
   }
+  noteStatus(path, res.status);
   if (!res.ok) {
     throw new ApiError(`${path} responded with ${res.status}`, res.status);
   }
@@ -69,12 +72,13 @@ async function sendJson<T>(method: 'POST' | 'PATCH' | 'DELETE', path: string, bo
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       method,
-      headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
+      headers: { ...accessKeyHeaders(path), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(`Could not reach the API at ${API_BASE_URL}. Is it running?`);
   }
+  noteStatus(path, res.status);
   if (!res.ok) {
     // Journal/watch routes reply with a plain-language {error} on 4xx —
     // worth surfacing directly instead of a generic "responded with 409".

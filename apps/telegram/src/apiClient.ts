@@ -366,10 +366,18 @@ export interface LookupDTO {
 }
 
 export class ApiClient {
-  constructor(private readonly baseUrl: string) {}
+  /** `accessKey` matches the API's API_ACCESS_KEY; empty when the API runs open. */
+  constructor(
+    private readonly baseUrl: string,
+    private readonly accessKey = '',
+  ) {}
+
+  private get authHeaders(): Record<string, string> {
+    return this.accessKey === '' ? {} : { 'x-api-key': this.accessKey };
+  }
 
   private async get<T>(path: string): Promise<T> {
-    const res = await fetch(`${this.baseUrl}${path}`);
+    const res = await fetch(`${this.baseUrl}${path}`, { headers: this.authHeaders });
     if (!res.ok) throw new Error(`API GET ${path} failed: ${res.status}`);
     return (await res.json()) as T;
   }
@@ -377,7 +385,7 @@ export class ApiClient {
   private async send<T>(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<T> {
     const res = await fetch(`${this.baseUrl}${path}`, {
       method,
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...this.authHeaders },
       body: JSON.stringify(body),
     });
     if (!res.ok) {

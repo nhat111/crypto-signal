@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const api = new ApiClient(config.apiBaseUrl);
+  const api = new ApiClient(config.apiBaseUrl, config.apiAccessKey);
   const bot = new Telegraf(config.telegramBotToken, { telegram: { apiRoot: config.telegramApiRoot } });
 
   // Telegraf needs every command registered before launch, so the symbol
