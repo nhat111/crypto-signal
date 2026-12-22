@@ -7,6 +7,7 @@ import { AIRDROP_SORTS, activeFarmFor, filterCandidates, formatAgoVi, sortCandid
 import { usePolling } from '@/lib/usePolling';
 import { cx } from '@/lib/format';
 import type { AirdropCandidate } from '@/lib/types';
+import { AccessKeyGate } from '@/components/AccessKeyGate';
 import { CandidateCard } from '@/components/airdrop/CandidateCard';
 import { FarmPanel } from '@/components/airdrop/FarmPanel';
 import { LoadingPanel, StatePanel } from '@/components/StatePanel';
@@ -54,11 +55,13 @@ export default function AirdropsPage() {
         </Link>
       </div>
 
+      <AccessKeyGate>
       {farms.error && !farms.data ? (
         <StatePanel tone="error" title="Không tải được farm" detail={farms.error} />
       ) : (
         <FarmPanel farms={farmList} onChanged={farms.refresh} />
       )}
+      </AccessKeyGate>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -65,6 +65,16 @@ packaging differs.
 4. **Web — Vercel.** Set `NEXT_PUBLIC_API_BASE_URL` to the Render URL and
    **Redeploy**.
 
+5. **Lock the personal routes.** Without `API_ACCESS_KEY` anyone who has the
+   API URL can read, edit and delete the trade journal, farms and bot
+   settings. Generate a key (`openssl rand -base64 32`), set it as
+   `API_ACCESS_KEY` on Render, then open `/journal` on the web and enter it
+   once per browser. Do not put it in a `NEXT_PUBLIC_` variable: those ship
+   in the public bundle. Deploy the web before setting the key, or the old
+   page has no box to type it in. If the bot runs as its own service it needs
+   the same variable. Check: `curl -s -o /dev/null -w '%{http_code}'
+   https://<service>.onrender.com/api/journal` answers `401`.
+
 Coming from another database, moving the data is optional: `pg_dump` it into
 Supabase, or start fresh and run the historical replay (`BACKFILL_DAYS=30`,
 see below) — Binance only serves 30 days of open-interest history either way.

@@ -1,7 +1,13 @@
 # API Contract (apps/api)
 
 Base URL: `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:4000` in dev).
-All responses are JSON. No auth for MVP (read-only market data).
+All responses are JSON. Market data is open.
+
+**Access key.** When the API has `API_ACCESS_KEY` set, personal routes
+(`/api/journal*`, `/api/airdrops/farms*`, `/api/bot/*`, `/api/watches*`) and
+every non-GET request need the header `x-api-key: <key>`, else `401 { error }`.
+Unset, everything is open. The bot sends the key from the same variable; the
+web asks for it once and keeps it in that browser.
 
 ## `GET /health`
 Returns `{ status: 'ok'|'degraded', version, checks }`. HTTP 200 or 503.

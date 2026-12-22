@@ -1257,3 +1257,17 @@ stablecoins: 30 days).
   2026 negative. Unstopped +3.7% but with −62% (WLD) and −30% squeezes.
   Hedged with a BTC long +3.0% in 2024–2025, −0.4% in 2026. The relative
   weakness is real, the stop eats it: no short signal is added.
+
+## 29. Access key for personal data
+
+- **Why.** The API was written as read-only market data, then gained the
+  journal, farms, watches and per-chat settings with no check on who asks.
+  On 2026-12-22 production `/api/journal` answered any caller, and the
+  matching PATCH/DELETE routes had no check either.
+- **One shared key, not accounts.** There is one owner. `API_ACCESS_KEY`
+  guards the personal prefixes and every write by method, so a new write
+  route is closed by default (`apps/api/src/accessGuard.ts`).
+- **Open when unset**, with a warning in the API log, so a deploy cannot
+  lock the owner out. The lock starts when the variable is set.
+- **Not covered.** The Telegram bot answers whoever messages it, each with
+  their own chat's data.

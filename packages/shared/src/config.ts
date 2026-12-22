@@ -20,6 +20,8 @@ const envSchema = z.object({
 
   API_PORT: numeric(4000),
   API_HOST: z.string().default('0.0.0.0'),
+  // Required on personal routes and every write once set; empty leaves the API open. Read by the api and the bot.
+  API_ACCESS_KEY: z.string().default(''),
   NEXT_PUBLIC_API_BASE_URL: z.string().default('http://localhost:4000'),
 
   TELEGRAM_BOT_TOKEN: z.string().default(''),
@@ -332,6 +334,8 @@ export interface AppConfig {
   databaseUrl: string;
   apiPort: number;
   apiHost: string;
+  /** Shared key for personal routes and writes, or '' when the API is open. */
+  apiAccessKey: string;
   apiBaseUrl: string;
   telegramBotToken: string;
   /** Public web dashboard URL without a trailing slash, or '' when unset. */
@@ -496,6 +500,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: parsed.DATABASE_URL,
     apiPort: parsed.API_PORT,
     apiHost: parsed.API_HOST,
+    apiAccessKey: parsed.API_ACCESS_KEY.trim(),
     apiBaseUrl: parsed.NEXT_PUBLIC_API_BASE_URL,
     telegramBotToken: parsed.TELEGRAM_BOT_TOKEN,
     webBaseUrl: parsed.WEB_BASE_URL.trim().replace(/\/+$/, ''),

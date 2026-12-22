@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import pg from 'pg';
 import { createLogger, loadConfig } from '@crypto-signal/shared';
 import { loadGemConfig } from '@crypto-signal/gem-scanner';
+import { registerAccessGuard } from './accessGuard.js';
 import { registerRoutes } from './routes/index.js';
 
 async function main(): Promise<void> {
@@ -14,6 +15,10 @@ async function main(): Promise<void> {
 
   const app = Fastify({ logger: false });
   await app.register(cors, { origin: true });
+  registerAccessGuard(app, config.apiAccessKey);
+  if (config.apiAccessKey === '') {
+    logger.warn('API_ACCESS_KEY not set — anyone with the URL can read and change the journal, farms and bot settings');
+  }
 
   registerRoutes(app, { pool, config, gemConfig: gemConfig.enabled ? gemConfig : null });
 
